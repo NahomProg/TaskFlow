@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TaskFlow | Cloud Task Manager</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="app-container">
+    <header>
+      <h1>TaskFlow</h1>
+      <div class="header-actions">
+        <div id="userInfo" class="user-info"></div>
+        <button id="loginBtn" class="action-btn">Sign In</button>
+        <button id="logoutBtn" class="action-btn" style="display:none">Sign Out</button>
+        <button id="undoBtn" class="action-btn" title="Undo">↩</button>
+        <button id="redoBtn" class="action-btn" title="Redo">↪</button>
+        <button id="exportBtn" class="action-btn" title="Export">📤</button>
+        <button id="importBtn" class="action-btn" title="Import">📥</button>
+        <button id="themeToggle" class="theme-btn">Dark</button>
+      </div>
+    </header>
+
+    <input type="file" id="importFile" style="display: none" accept=".json">
+
+    <div id="syncStatus" class="sync-status">Offline - Sign in to sync across devices</div>
+
+    <div class="stats-bar">
+      <div class="stat">Total: <span id="totalCount">0</span></div>
+      <div class="stat">Active: <span id="activeCount">0</span></div>
+      <div class="stat">Completed: <span id="completedCount">0</span></div>
+    </div>
+
+    <div class="task-form">
+      <input type="text" id="taskTitle" placeholder="Task title" class="input-title">
+      <textarea id="taskDesc" placeholder="Description (optional)" rows="2"></textarea>
+      <div class="form-row">
+        <input type="date" id="taskDue" class="input-date">
+        <select id="taskPriority" class="input-priority">
+          <option value="low">Low Priority</option>
+          <option value="medium" selected>Medium Priority</option>
+          <option value="high">High Priority</option>
+        </select>
+      </div>
+      <button id="addTaskBtn" class="btn-add">+ Add Task</button>
+    </div>
+
+    <div class="controls">
+      <div class="filter-buttons">
+        <button class="filter-btn active" data-filter="all">All</button>
+        <button class="filter-btn" data-filter="active">Active</button>
+        <button class="filter-btn" data-filter="completed">Completed</button>
+      </div>
+      <div class="search-box">
+        <input type="text" id="searchInput" placeholder="Search tasks...">
+      </div>
+    </div>
+
+    <div class="tasks-container" id="tasksContainer">
+      <div class="empty-state">
+        <p>Sign in to sync your tasks across devices!</p>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore-compat.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>
