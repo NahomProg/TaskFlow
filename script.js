@@ -1,16 +1,3 @@
-const firebaseConfig = {
-  apiKey: "AIzaSyBheL_181Zx8ANqaX-E0QlAQpr5htCPSfE",
-  authDomain: "taskflow-app-47.firebaseapp.com",
-  projectId: "taskflow-app-47",
-  storageBucket: "taskflow-app-47.firebasestorage.app",
-  messagingSenderId: "747599639696",
-  appId: "1:747599639696:web:45f3ac46ee13375dc5d415"
-};
-
-firebase.initializeApp(firebaseConfig);
-const auth = firebase.auth();
-const db = firebase.firestore();
-
 class TaskFlow {
   constructor() {
     this.tasks = [];
@@ -81,43 +68,16 @@ class TaskFlow {
   }
 
   setupAuth() {
-    auth.onAuthStateChanged(async (user) => {
-      if (user) {
-        this.currentUser = user;
-        this.loginBtn.style.display = 'none';
-        this.logoutBtn.style.display = 'inline-block';
-        this.userInfo.innerHTML = `<img src="${user.photoURL || ''}" class="user-avatar"> <span>${user.displayName || user.email}</span>`;
-        this.updateSyncStatus('synced', 'Connected to cloud');
-        await this.loadFromFirestore();
-      } else {
-        this.currentUser = null;
-        this.loginBtn.style.display = 'inline-block';
-        this.logoutBtn.style.display = 'none';
-        this.userInfo.innerHTML = '';
-        this.tasks = [];
-        this.loadFromStorage();
-        this.updateSyncStatus('offline', 'Offline - Sign in to sync across devices');
-        this.render();
-      }
-    });
+    // Firebase auth will be initialized after config is added
+    console.log('Firebase config needed. Add your config to use cloud sync.');
   }
 
   async signIn() {
-    const provider = new firebase.auth.GoogleAuthProvider();
-    try {
-      await auth.signInWithPopup(provider);
-    } catch (error) {
-      console.error('Sign in failed:', error);
-      alert('Sign in failed: ' + error.message);
-    }
+    alert('Firebase config needed. Please add your config to use cloud sync.');
   }
 
   async signOut() {
-    try {
-      await auth.signOut();
-    } catch (error) {
-      console.error('Sign out failed:', error);
-    }
+    alert('Firebase config needed.');
   }
 
   updateSyncStatus(status, message) {
@@ -147,67 +107,11 @@ class TaskFlow {
   }
 
   async loadFromFirestore() {
-    if (!this.currentUser) return;
-    
-    this.showLoading(true);
-    this.updateSyncStatus('syncing', 'Syncing with cloud...');
-    
-    try {
-      const userDocRef = db.collection('users').doc(this.currentUser.uid);
-      const userDoc = await userDocRef.get();
-      
-      if (userDoc.exists) {
-        const data = userDoc.data();
-        if (data.tasks && Array.isArray(data.tasks)) {
-          this.tasks = data.tasks;
-          this.saveToStorage();
-        }
-      }
-      
-      const unsubscribe = db.collection('users').doc(this.currentUser.uid)
-        .onSnapshot((doc) => {
-          if (!this.syncInProgress && doc.exists) {
-            const data = doc.data();
-            if (data.tasks && Array.isArray(data.tasks)) {
-              this.tasks = data.tasks;
-              this.saveToStorage();
-              this.render();
-              this.updateSyncStatus('synced', 'Synced with cloud');
-            }
-          }
-        });
-      
-      this.unsubscribe = unsubscribe;
-      
-    } catch (error) {
-      console.error('Firestore error:', error);
-      this.updateSyncStatus('offline', 'Sync failed - working offline');
-    } finally {
-      this.showLoading(false);
-      this.render();
-    }
+    alert('Firebase config needed.');
   }
 
   async saveToFirestore() {
-    if (!this.currentUser || this.syncInProgress) return;
-    
-    this.syncInProgress = true;
-    this.updateSyncStatus('syncing', 'Saving to cloud...');
-    
-    try {
-      const userDocRef = db.collection('users').doc(this.currentUser.uid);
-      await userDocRef.set({
-        tasks: this.tasks,
-        lastUpdated: firebase.firestore.FieldValue.serverTimestamp(),
-        email: this.currentUser.email
-      });
-      this.updateSyncStatus('synced', 'Saved to cloud');
-    } catch (error) {
-      console.error('Save to Firestore failed:', error);
-      this.updateSyncStatus('offline', 'Save failed - check connection');
-    } finally {
-      this.syncInProgress = false;
-    }
+    // Will work after config added
   }
 
   saveToStorage() {
@@ -527,5 +431,5 @@ class TaskFlow {
 }
 
 document.addEventListener('DOMContentLoaded', () => {
-  new TaskFlow();
+  window.taskFlow = new TaskFlow();
 });
